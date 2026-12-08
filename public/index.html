@@ -1,320 +1,410 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>App Service Builder / static-html</title>
-    <script>
-      (() => {
-        const param = new URLSearchParams(window.location.search).get("scoutTheme");
-        const theme =
-          param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-        document.documentElement.setAttribute("data-theme", theme);
-      })();
-    </script>
-    <style>
-      :root {
-        color-scheme: light;
-        --cp-bg: #f7f4ef;
-        --cp-bg-elevated: #fcfbf8;
-        --cp-surface: #ffffff;
-        --cp-surface-soft: #f5f5f5;
-        --cp-border: #dedede;
-        --cp-border-strong: #919191;
-        --cp-text: #242424;
-        --cp-text-muted: #5c5c5c;
-        --cp-text-soft: #6f6f6f;
-        --cp-accent: #b11f4b;
-        --cp-accent-hover: #9a1a41;
-        --cp-accent-soft: rgba(177, 31, 75, 0.08);
-        --cp-accent-fg: #ffffff;
-        --cp-success: #16a34a;
-        --cp-danger: #dc2626;
-        --cp-warning: #f59e0b;
-        --cp-link: #0078d4;
-        --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
-        --cp-overlay: rgba(255, 255, 255, 0.8);
-        --cp-panel: rgba(255, 255, 255, 0.86);
-        --cp-panel-strong: rgba(255, 255, 255, 0.96);
-        --cp-sheen: rgba(255, 255, 255, 0.55);
-        --cp-highlight: rgba(177, 31, 75, 0.12);
-      }
-      html[data-theme="dark"] {
-        color-scheme: dark;
-        --cp-bg: #3d3b3a;
-        --cp-bg-elevated: #343231;
-        --cp-surface: #292929;
-        --cp-surface-soft: #2e2e2e;
-        --cp-border: #474747;
-        --cp-border-strong: #5f5f5f;
-        --cp-text: #dedede;
-        --cp-text-muted: #919191;
-        --cp-text-soft: #b0b0b0;
-        --cp-accent: #fd8ea1;
-        --cp-accent-hover: #fb7b91;
-        --cp-accent-soft: rgba(253, 142, 161, 0.14);
-        --cp-accent-fg: #1a1a1a;
-        --cp-success: #4ade80;
-        --cp-danger: #f87171;
-        --cp-warning: #fbbf24;
-        --cp-link: #4da6ff;
-        --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
-        --cp-overlay: rgba(41, 41, 41, 0.88);
-        --cp-panel: rgba(41, 41, 41, 0.72);
-        --cp-panel-strong: rgba(41, 41, 41, 0.96);
-        --cp-sheen: rgba(255, 255, 255, 0.04);
-        --cp-highlight: rgba(253, 142, 161, 0.12);
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        background: var(--cp-bg);
-        color: var(--cp-text);
-        font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-      html[data-theme="dark"] body { --cp-text-muted: var(--cp-text-soft); }
-      a { color: inherit; }
-      a:focus-visible, button:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 6px; }
-      button.action { border: 0; font: inherit; cursor: pointer; }
-      button:disabled { opacity: .7; cursor: wait; }
-      #health-status { font-size: 14px; line-height: 1.6; max-width: 55ch; color: var(--cp-text-muted); }
-      .shell { width: min(1248px, calc(100% - 96px)); margin-inline: auto; }
-      .masthead {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 24px;
-        padding-block: 32px;
-        border-bottom: 1px solid var(--cp-border-strong);
-      }
-      .brand { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 650; }
-      .brand-logo { width: 28px; height: 28px; flex-shrink: 0; }
-      .edition { color: var(--cp-text-muted); font-size: 13px; }
-      .hero {
-        display: grid;
-        grid-template-columns: 1.05fr 1fr;
-        align-items: center;
-        gap: 64px;
-        padding-block: 88px;
-      }
-      h1 {
-        margin: 0;
-        font-size: clamp(56px, 6.7vw, 96px);
-        font-weight: 500;
-        letter-spacing: -.04em;
-        line-height: 1.03;
-        text-wrap: balance;
-      }
-      h1 span { display: block; color: var(--cp-accent); }
-      .intro { margin: 28px 0 32px; max-width: 360px; font-size: 20px; line-height: 1.6; color: var(--cp-text-muted); }
-      .action {
-        display: inline-flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 48px;
-        min-height: 52px;
-        padding: 12px 20px;
-        border-radius: 10px;
-        background: var(--cp-accent);
-        color: var(--cp-accent-fg);
-        text-decoration: none;
-        font-weight: 650;
-      }
-      .action:hover { background: var(--cp-accent-hover); }
-      .source { margin: 0; border: 1px solid var(--cp-border-strong); background: var(--cp-bg-elevated); }
-      .source-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 20px 24px;
-        border-bottom: 1px solid var(--cp-border);
-        font-size: 13px;
-        color: var(--cp-text-muted);
-      }
-      code { font-family: Consolas, "Courier New", Courier, monospace; }
-      .html-mark {
-        display: grid;
-        place-items: center;
-        min-height: 232px;
-        color: var(--cp-accent);
-        background: var(--cp-accent-soft);
-        font: 400 clamp(100px, 10vw, 152px)/1 Consolas, "Courier New", Courier, monospace;
-        letter-spacing: -.04em;
-      }
-      .code {
-        margin: 0;
-        padding: 28px 24px;
-        overflow-x: auto;
-        font: 14px/1.9 Consolas, "Courier New", Courier, monospace;
-      }
-      .syntax { color: var(--cp-accent); }
-      .source-caption { padding: 16px 24px; border-top: 1px solid var(--cp-border); color: var(--cp-text-muted); font-size: 12px; }
-      .details {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 48px;
-        padding-block: 32px 40px;
-        border-top: 1px solid var(--cp-border-strong);
-      }
-      h2 { margin: 0 0 8px; font-size: 17px; font-weight: 650; }
-      .detail p { margin: 0; color: var(--cp-text-muted); font-size: 14px; line-height: 1.7; max-width: 34ch; }
-      footer { padding: 20px 0 32px; border-top: 1px solid var(--cp-border); color: var(--cp-text-muted); font-size: 12px; line-height: 1.6; }
-      footer strong { font-weight: 650; color: var(--cp-text); }
-      @media (max-width: 1000px) {
-        .shell { width: calc(100% - 48px); }
-        .hero { gap: 32px; padding-block: 64px; }
-        h1 { font-size: 64px; }
-        .details { gap: 24px; }
-      }
-      @media (max-width: 700px) {
-        .masthead { padding-block: 24px; align-items: flex-start; }
-        .brand { max-width: 184px; font-size: 14px; }
-        .brand-logo { flex-shrink: 0; }
-        .edition { font-size: 12px; text-align: right; line-height: 1.6; }
-        .hero { grid-template-columns: 1fr; padding-block: 48px; gap: 40px; }
-        h1 { font-size: clamp(52px, 13vw, 76px); }
-        .intro { font-size: 18px; margin-block: 24px; }
-        .html-mark { min-height: 180px; font-size: 112px; }
-        .code { font-size: 12px; padding: 24px 16px; }
-        .source-heading, .source-caption { padding-inline: 16px; }
-        .details { grid-template-columns: 1fr; gap: 24px; }
-        .detail p { max-width: 48ch; }
-      }
-      @media (prefers-reduced-motion: no-preference) {
-        .html-mark { animation: reveal .8s cubic-bezier(.16, 1, .3, 1) both; }
-        @keyframes reveal {
-          from { clip-path: inset(0 100% 0 0); }
-          to { clip-path: inset(0); }
-        }
-      }
-
-.shell{max-width:1090px;width:calc(100% - 60px)}body{background:radial-gradient(ellipse at 0 10%,#dceaff,transparent 60%),radial-gradient(ellipse at 100% 90%,#e8e0fa,transparent 60%),#eff3fc;color:#26374f}.masthead{margin-top:36px;background:white;padding:27px 35px;border-radius:23px 23px 0 0;border-bottom:1px solid #e2e8f1}main.shell{padding:0 35px 25px;background:white}.hero{padding-block:43px;gap:40px}.hero h1{font-size:62px;letter-spacing:-.03em}.intro{color:#586c85;font-size:17px}.source{background:#f3f5fe;border:0;border-radius:15px;overflow:hidden}.source-heading,.source-caption{border-color:#dae2f2;color:#596c87}.html-mark{min-height:150px;background:#f5ebe7;color:#b75830}.language-logo{width:95px;height:auto}.code{font-size:12px;color:#49647f}.syntax{color:#936445}.action{background:#aa5434;color:white;border:0;border-radius:10px;min-height:44px;padding:13px 20px}.action:hover{background:#864129}.details{gap:25px;padding:24px 0;border-color:#e2e8f1}.detail p{color:#586c85;font-size:12px}footer.shell{padding:20px 35px;background:#fff;border-radius:0 0 23px 23px;margin-bottom:36px;border-color:#e2e8f1}.brand-logo{width:30px;height:30px}.edition{color:#61718b;font-size:12px}main>p{color:#586c85;font-size:12px;line-height:1.8}#health-status{color:#586c85;font-size:11px}.language-docs{color:#536582;font-size:12px}
-html[data-theme=dark] body{background:#171e30;color:#ecf1ff}html[data-theme=dark] .masthead,html[data-theme=dark] main.shell,html[data-theme=dark] footer.shell{background:#242e43}html[data-theme=dark] .intro,html[data-theme=dark] .detail p,html[data-theme=dark] main>p,html[data-theme=dark] #health-status,html[data-theme=dark] .edition,html[data-theme=dark] .language-docs{color:#bdcbe2}
-@media(max-width:700px){.shell{width:calc(100% - 30px)}.masthead{margin-top:22px;padding:23px 21px;flex-wrap:wrap;gap:15px}main.shell{padding:0 21px 24px}.hero{padding-block:31px;gap:27px}.hero h1{font-size:48px}.html-mark{min-height:120px}.details{gap:22px}footer.shell{padding:19px 21px}.brand{max-width:none}}
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Dashboard · Lunicah demo</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface-1: #ffffff;
+  --border: #e3e5e8;
+  --grid: #eceef1;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --accent: #1757ac;
+  --series-1: #257de0; /* Glasvezel */
+  --series-2: #f47230; /* Mobiel */
+  --series-3: #00b894; /* Microsoft / Copilot */
+  --seq: #257de0;
+  --good: #0a7d1f; --good-bg: #e3f4e6;
+  --warning: #8a5a00; --warning-bg: #fdf1d6;
+  --critical: #b3261e; --critical-bg: #fbe4e2;
+  --neutral-bg: #eef0f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #111213; --surface-1: #191919; --border: #2c2d2f; --grid: #262729;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --accent: #84b9f3;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --seq: #338ced;
+    --good: #5fd27a; --good-bg: #183a20; --warning: #f2c14e; --warning-bg: #3a2e12;
+    --critical: #ff8a80; --critical-bg: #45201d; --neutral-bg: #26272a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111213; --surface-1: #191919; --border: #2c2d2f; --grid: #262729;
+  --text-primary: #efefef; --text-secondary: #9c9c9c; --accent: #84b9f3;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --seq: #338ced;
+  --good: #5fd27a; --good-bg: #183a20; --warning: #f2c14e; --warning-bg: #3a2e12;
+  --critical: #ff8a80; --critical-bg: #45201d; --neutral-bg: #26272a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text-primary); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 28px; background: var(--surface-1); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 34px; height: 34px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
+:root[data-theme="dark"] .logo { color: #111; }
+h1 { font-size: 18px; margin: 0; }
+.sub { color: var(--text-secondary); font-size: 12.5px; }
+.demo { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--warning-bg); color: var(--warning); font-weight: 600; }
+main { max-width: 1320px; margin: 0 auto; padding: 20px 28px 40px; }
+.filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+.filters label { color: var(--text-secondary); font-size: 12.5px; margin-right: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
+.seg button { border: 0; background: transparent; color: var(--text-primary); padding: 7px 12px; font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--neutral-bg); font-weight: 600; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.spacer { flex: 1; }
+.theme-btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+.kpi .label { color: var(--text-secondary); font-size: 12.5px; }
+.kpi .value { font-size: 28px; font-weight: 650; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.kpi .note { color: var(--text-secondary); font-size: 12px; }
+.grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card h2 { font-size: 14.5px; margin: 0 0 2px; }
+.card .desc { color: var(--text-secondary); font-size: 12px; margin-bottom: 10px; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.linkbtn { border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin: 2px 0 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--text-secondary); font-size: 11.5px; font-family: inherit; }
+svg .val { fill: var(--text-primary); font-weight: 600; }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,.15); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; z-index: 10; display: none; min-width: 150px; }
+.tip b { display: block; margin-bottom: 3px; }
+.tip .row { display: flex; justify-content: space-between; gap: 14px; }
+.tip .row span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--text-secondary); font-weight: 600; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.nw { white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.b-crit { background: var(--critical-bg); color: var(--critical); }
+.b-warn { background: var(--warning-bg); color: var(--warning); }
+.b-good { background: var(--good-bg); color: var(--good); }
+.b-neutral { background: var(--neutral-bg); color: var(--text-secondary); }
+.prod { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tablewrap { overflow-x: auto; }
+.datatable { display: none; margin-top: 10px; }
+.datatable.show { display: block; }
+footer { color: var(--text-secondary); font-size: 12px; margin-top: 18px; }
+@media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } main, header { padding-left: 14px; padding-right: 14px; } }
 </style>
-  </head>
-  <body>
-    <!--
-      THESIS: A language-specific hello-world specimen in the approved soft modern Builder family.
-      FORM: Existing sample functionality and honest health/customization behavior retained.
-    -->
-    <header class="masthead shell">
-      <div class="brand"><svg class="brand-logo" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_4575_347)">
-<path d="M17.62 8.22L7.62 0.22C7.45 0.08 7.24 0 7 0C6.45 0 6 0.45 6 1C6 1.19 6.05 1.36 6.14 1.51L10.58 9L6.14 16.49C6.05 16.64 6 16.81 6 17C6 17.55 6.45 18 7 18C7.24 18 7.45 17.92 7.62 17.78L12.14 14.17L13.16 13.35L17.62 9.78C17.85 9.6 18 9.32 18 9C18 8.68 17.85 8.4 17.62 8.22Z" fill="url(#paint0_linear_4575_347)"/>
-<path d="M17.62 8.22L7.62 0.22C7.45 0.08 7.24 0 7 0C6.45 0 6 0.45 6 1C6 1.19 6.05 1.36 6.14 1.51L10.58 9L6.14 16.49C6.05 16.64 6 16.81 6 17C6 17.55 6.45 18 7 18C7.24 18 7.45 17.92 7.62 17.78L12.14 14.17L13.16 13.35L17.62 9.78C17.85 9.6 18 9.32 18 9C18 8.68 17.85 8.4 17.62 8.22Z" fill="url(#paint1_radial_4575_347)" fill-opacity="0.5"/>
-<path d="M18 9C18 9.32 17.85 9.6 17.62 9.78L13.16 13.35L12.14 14.17C12.73 13.7 12.88 12.87 12.5 12.23L10.58 9L6.14 1.51C6.05 1.36 6 1.19 6 1C6 0.45 6.45 0 7 0C7.24 0 7.45 0.08 7.62 0.22L17.62 8.22C17.85 8.4 18 8.68 18 9Z" fill="url(#paint2_linear_4575_347)"/>
-<path d="M3.625 16C3.98496 16 4.30512 16.19 4.48511 16.49C4.72506 16.88 4.66492 17.38 4.34497 17.7C4.145 17.8999 3.89495 18 3.625 18H1.00002C0.830074 18 0.659995 17.9601 0.510033 17.8701C0.110033 17.6401 -0.0799476 17.18 0.0300524 16.74C0.150055 16.31 0.550058 16 1.00002 16H3.625Z" fill="url(#paint3_linear_4575_347)"/>
-<path d="M5.25 12C5.58997 12 5.92012 12.18 6.11011 12.49C6.29007 12.8 6.29007 13.2 6.11011 13.51C5.92012 13.82 5.58997 14 5.25 14H1.00002C0.910076 14 0.819973 13.9899 0.740013 13.96C0.300059 13.8499 2.31351e-05 13.45 2.31351e-05 13C2.31351e-05 12.55 0.300059 12.1501 0.740013 12.04C0.819973 12.0101 0.910076 12 1.00002 12H5.25Z" fill="url(#paint4_linear_4575_347)"/>
-<path d="M2.01003 8C2.34998 8.00003 2.67991 8.18005 2.8699 8.48999C3.0499 8.79999 3.0499 9.20001 2.8699 9.51001C2.67991 9.81995 2.34998 9.99997 2.01003 10H1.00002C0.910061 10 0.819984 9.98994 0.740013 9.95996C0.300043 9.84994 2.31351e-05 9.44998 2.31351e-05 9C2.31351e-05 8.55002 0.300043 8.15006 0.740013 8.04004C0.819984 8.01006 0.910061 8 1.00002 8H2.01003Z" fill="url(#paint5_linear_4575_347)"/>
-<path d="M7.63992 8C7.97991 8 8.31002 8.18001 8.50002 8.48999C8.68 8.79998 8.68 9.20002 8.50002 9.51001C8.31002 9.81999 7.97991 10 7.63992 10H5.00002C4.91006 10 4.81998 9.98994 4.74001 9.95996C4.30004 9.84994 4.00002 9.44998 4.00002 9C4.00002 8.55002 4.30004 8.15006 4.74001 8.04004C4.81998 8.01006 4.91006 8 5.00002 8H7.63992Z" fill="url(#paint6_linear_4575_347)"/>
-</g>
-<defs>
-<linearGradient id="paint0_linear_4575_347" x1="11.5687" y1="5.79567" x2="4.90825" y2="18.8817" gradientUnits="userSpaceOnUse">
-<stop stop-color="#8B52F4"/>
-<stop offset="0.52" stop-color="#7A41DC"/>
-<stop offset="0.97" stop-color="#9529C1"/>
-</linearGradient>
-<radialGradient id="paint1_radial_4575_347" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(8 14.25) rotate(-18.1381) scale(7.6291 11.4609)">
-<stop offset="0.307474" stop-color="#7D45E2" stop-opacity="0"/>
-<stop offset="0.574002" stop-color="#3B148A"/>
-</radialGradient>
-<linearGradient id="paint2_linear_4575_347" x1="6.25" y1="-1.25" x2="17.5" y2="12.25" gradientUnits="userSpaceOnUse">
-<stop stop-color="#3BD5FF"/>
-<stop offset="0.502883" stop-color="#367AF2"/>
-<stop offset="0.949445" stop-color="#9C6CFE"/>
-</linearGradient>
-<linearGradient id="paint3_linear_4575_347" x1="7.49994" y1="8.875" x2="-4.37506" y2="18" gradientUnits="userSpaceOnUse">
-<stop offset="0.0244608" stop-color="#367AF2"/>
-<stop offset="0.472842" stop-color="#7A41DC"/>
-<stop offset="0.804936" stop-color="#9529C1"/>
-</linearGradient>
-<linearGradient id="paint4_linear_4575_347" x1="7.49994" y1="8.875" x2="-4.37506" y2="18" gradientUnits="userSpaceOnUse">
-<stop offset="0.0244608" stop-color="#367AF2"/>
-<stop offset="0.472842" stop-color="#7A41DC"/>
-<stop offset="0.804936" stop-color="#9529C1"/>
-</linearGradient>
-<linearGradient id="paint5_linear_4575_347" x1="7.49994" y1="8.875" x2="-4.37506" y2="18" gradientUnits="userSpaceOnUse">
-<stop offset="0.0244608" stop-color="#367AF2"/>
-<stop offset="0.472842" stop-color="#7A41DC"/>
-<stop offset="0.804936" stop-color="#9529C1"/>
-</linearGradient>
-<linearGradient id="paint6_linear_4575_347" x1="7.49994" y1="8.875" x2="-4.37506" y2="18" gradientUnits="userSpaceOnUse">
-<stop offset="0.0244608" stop-color="#367AF2"/>
-<stop offset="0.472842" stop-color="#7A41DC"/>
-<stop offset="0.804936" stop-color="#9529C1"/>
-</linearGradient>
-<clipPath id="clip0_4575_347">
-<rect width="18" height="18" fill="white"/>
-</clipPath>
-</defs>
-</svg>App Service Builder</div>
-      <span class="edition">HTML sample for App Service Builder</span><a class="language-docs" href="https://html.spec.whatwg.org/multipage/">HTML documentation ↗</a>
-    </header>
-    <main class="shell">
-      <section class="hero" aria-labelledby="greeting">
-        <div>
-          <h1 id="greeting">Simply static.<span>Ready to say hello.</span></h1>
-          <p class="intro">Hello from a browser-ready static sample.</p>
-          <button class="action" type="button" data-health-check data-health-path="/health">Check app health</button>
-          <p id="health-status" role="status" aria-live="polite">Checks the static health file, not Azure services.</p>
-        </div>
-        <figure class="source">
-          <div class="source-heading"><code>public/index.html</code><span>HTML</span></div>
-          <div class="html-mark"><svg class="language-logo" role="img" aria-label="HTML5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <title>HTML5 Logo Badge</title>
-  <path fill="#E34F26" d="M71,460 L30,0 481,0 440,460 255,512"/>
-  <path fill="#EF652A" d="M256,472 L405,431 440,37 256,37"/>
-  <path fill="#EBEBEB" d="M256,208 L181,208 176,150 256,150 256,94 255,94 114,94 115,109 129,265 256,265zM256,355 L255,355 192,338 188,293 158,293 132,293 139,382 255,414 256,414z"/>
-  <path fill="#FFF" d="M255,208 L255,265 325,265 318,338 255,355 255,414 371,382 372,372 385,223 387,208 371,208zM255,94 L255,129 255,150 255,150 392,150 392,150 392,150 393,138 396,109 397,94z"/>
-</svg>
-</div>
-          <pre class="code"><code><span class="syntax">&lt;main&gt;</span>
-  Hello from a browser-ready
-  static sample.
-<span class="syntax">&lt;/main&gt;</span></code></pre>
-          <figcaption class="source-caption">An illustration of a simple HTML greeting.</figcaption>
-        </figure>
-      </section>
-      <section class="details" aria-label="About this sample">
-        <div class="detail">
-          <h2>Just the essentials</h2>
-          <p>A dependency-free, browser-ready greeting at <code>/</code>.</p>
-        </div>
-        <div class="detail">
-          <h2>Static by design</h2>
-          <p>Builder publishes <code>public/</code> directly. No build step or running server.</p>
-        </div>
-        <div class="detail">
-          <h2>A simple health check</h2>
-          <p>The static <code>/health</code> asset returns <code>OK</code>.</p>
-        </div>
-      </section>
-      <p>To customize this page, edit <code>public/index.html</code> in your own source repository, then deploy that commit. <a href="https://builder.appservice.azure.com/docs/">Builder documentation</a></p>
-    </main>
-    <footer class="shell">
-      <p>App Service Builder / static-html</p>
-      <p>For development and testing only. Live end-to-end qualification is pending.</p>
-    <p>HTML5 logo from <a href="https://www.w3.org/html/logo/">the official project</a>; used to identify this sample’s technology.</p></footer>
-    <script>
-      const button = document.querySelector('[data-health-check]');
-      const status = document.querySelector('#health-status');
-      button.addEventListener('click', async () => {
-        button.disabled = true;
-        status.textContent = 'Checking this app...';
-        try {
-          const response = await fetch('/health', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          if ((await response.text()).trim() !== 'OK') throw new Error('Unexpected health response');
-          status.textContent = 'Healthy: /health returned HTTP 200 and OK. Static-file liveness only.';
-        } catch (error) {
-          status.textContent = 'Health check failed: ' + error.message + '. Retry the check.';
-        } finally {
-          button.disabled = false;
-        }
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">L</div>
+    <div>
+      <h1>Sales Dashboard</h1>
+      <div class="sub">Pipeline, win ratio en verlengingen · bron: Dynamics 365 (opportunities &amp; contracten)</div>
+    </div>
+  </div>
+  <span class="demo" title="Alle bedrijfsnamen en bedragen zijn verzonnen">Demo · fictieve data</span>
+</header>
+
+<main>
+  <div class="filters" role="toolbar" aria-label="Filters">
+    <label id="pf">Product</label>
+    <div class="seg" id="productFilter" aria-labelledby="pf"></div>
+    <span class="spacer"></span>
+    <span class="sub" id="peildatum"></span>
+    <button class="theme-btn" id="themeBtn" type="button">Donker</button>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="Kerncijfers"></section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Pipeline per fase</h2><div class="desc">Open verkoopkansen, geschatte waarde per Dynamics-fase</div></div>
+        <button class="linkbtn" data-table="stageTable">Tabel</button>
+      </div>
+      <div class="legend" id="stageLegend"></div>
+      <div id="stageChart"></div>
+      <div class="datatable tablewrap" id="stageTable"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Win ratio per kwartaal</h2><div class="desc">Gewonnen ÷ (gewonnen + verloren), aantal kansen</div></div>
+        <button class="linkbtn" data-table="winTable">Tabel</button>
+      </div>
+      <div id="winChart"></div>
+      <div class="datatable tablewrap" id="winTable"></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Productfocus</h2><div class="desc">Open pipeline en gewonnen omzet (12 mnd) per productlijn</div></div>
+        <button class="linkbtn" data-table="prodTable">Tabel</button>
+      </div>
+      <div id="prodChart"></div>
+      <div class="datatable tablewrap" id="prodTable"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Top open kansen</h2><div class="desc">Hoogste gewogen waarde (waarde × kans)</div></div>
+      </div>
+      <div class="tablewrap" id="topOpps"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Verlengingen · aflopende contracten</h2><div class="desc">Contracten met einddatum binnen 12 maanden, met gekoppelde verlengingskans uit Dynamics</div></div>
+    </div>
+    <div class="tablewrap" id="contracts"></div>
+  </section>
+
+  <footer>Demo-omgeving op Azure App Service Builder. Alle bedrijven, contactpersonen en bedragen zijn fictief en dienen alleen om de opzet te tonen.</footer>
+</main>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+  // ---------- Fictieve data in Dynamics 365-vorm ----------
+  const TODAY = new Date(2026, 11, 8);
+  const PRODUCTS = [
+    { id: 'glas', name: 'Glasvezel', color: 'var(--series-1)' },
+    { id: 'mob',  name: 'Mobiel', color: 'var(--series-2)' },
+    { id: 'ms',   name: 'Microsoft / Copilot', color: 'var(--series-3)' }
+  ];
+  const P = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+  const STAGES = ['Kwalificeren', 'Ontwikkelen', 'Voorstellen', 'Onderhandelen'];
+  const STAGE_PROB = { Kwalificeren: 20, Ontwikkelen: 40, Voorstellen: 60, Onderhandelen: 80 };
+
+  // name, product, value (€/jaar), stage, close (yyyy-mm-dd)
+  const open = [
+    ['Bakkerij Venhorst', 'glas', 14800, 'Voorstellen', '2027-01-20'],
+    ['Installatiebedrijf Dekmaat', 'mob', 22600, 'Onderhandelen', '2026-12-22'],
+    ['Advocaten Rijnhove', 'ms', 31200, 'Ontwikkelen', '2027-02-14'],
+    ['Logistiek Kampers & Zn', 'glas', 18400, 'Kwalificeren', '2027-03-05'],
+    ['Zorggroep De Linde', 'ms', 46800, 'Voorstellen', '2027-01-31'],
+    ['Autobedrijf Molenzicht', 'mob', 9600, 'Ontwikkelen', '2027-02-02'],
+    ['Accountants Verbeek', 'ms', 12400, 'Onderhandelen', '2026-12-19'],
+    ['Drukkerij Oostwaard', 'glas', 11200, 'Ontwikkelen', '2027-01-28'],
+    ['Tuincentrum Groenlaan', 'mob', 7800, 'Kwalificeren', '2027-03-20'],
+    ['Metaalwerken Brinkhuis', 'glas', 26500, 'Onderhandelen', '2027-01-10'],
+    ['Kinderopvang Zonnepit', 'ms', 8900, 'Kwalificeren', '2027-04-01'],
+    ['Transportgroep Vliet', 'mob', 34800, 'Voorstellen', '2027-02-21'],
+    ['Makelaardij Havenpoort', 'glas', 6800, 'Voorstellen', '2027-01-15'],
+    ['Ingenieursbureau Stroom', 'ms', 21500, 'Ontwikkelen', '2027-03-12'],
+    ['Hotel De Wilgen', 'glas', 15900, 'Kwalificeren', '2027-04-18'],
+    ['Schoonmaak Helder BV', 'mob', 13200, 'Onderhandelen', '2027-01-08']
+  ].map(([account, product, value, stage, close], i) => ({ id: 'OPP-' + (2401 + i), account, product, value, stage, prob: STAGE_PROB[stage], close: new Date(close) }));
+
+  // Gesloten kansen per kwartaal (gewonnen/verloren, waarde in €)
+  const closed = [];
+  const Q = ['2026-Q1', '2026-Q2', '2026-Q3', '2026-Q4'];
+  const pattern = {
+    '2026-Q1': { glas: [3, 2], mob: [4, 3], ms: [1, 2] },
+    '2026-Q2': { glas: [4, 2], mob: [3, 3], ms: [2, 2] },
+    '2026-Q3': { glas: [5, 2], mob: [4, 2], ms: [3, 2] },
+    '2026-Q4': { glas: [4, 1], mob: [3, 2], ms: [4, 1] }
+  };
+  const avgVal = { glas: 13500, mob: 16800, ms: 19200 };
+  Q.forEach((q, qi) => Object.entries(pattern[q]).forEach(([prod, [w, l]]) => {
+    for (let k = 0; k < w; k++) closed.push({ quarter: q, product: prod, won: true, value: Math.round(avgVal[prod] * (0.7 + ((k * 37 + qi * 11) % 7) / 10)) });
+    for (let k = 0; k < l; k++) closed.push({ quarter: q, product: prod, won: false, value: Math.round(avgVal[prod] * (0.8 + ((k * 29 + qi * 7) % 5) / 10)) });
+  }));
+
+  // Contracten (account, product, jaarwaarde, einddatum, verlengingskans-fase of null)
+  const contracts = [
+    ['Bouwbedrijf Ter Laak', 'mob', 18200, '2027-01-15', 'Voorstellen'],
+    ['Apotheek Centrum Noord', 'glas', 7400, '2027-01-31', null],
+    ['Fysiopraktijk Beweeg', 'ms', 5600, '2027-02-28', 'Ontwikkelen'],
+    ['Installatiebedrijf Dekmaat', 'mob', 21400, '2026-12-31', 'Onderhandelen'],
+    ['Accountants Verbeek', 'ms', 11800, '2026-12-31', 'Onderhandelen'],
+    ['Groothandel Polderweg', 'glas', 16900, '2027-03-31', null],
+    ['Stichting Wijkzorg Oost', 'mob', 27300, '2027-04-30', 'Kwalificeren'],
+    ['Restaurant Het Veerhuis', 'glas', 4900, '2027-05-31', null],
+    ['Metaalwerken Brinkhuis', 'glas', 24800, '2027-02-15', 'Onderhandelen'],
+    ['Webshop Fietsvak', 'ms', 9300, '2027-06-30', null],
+    ['Schoonmaak Helder BV', 'mob', 12600, '2027-01-31', 'Onderhandelen'],
+    ['Notariskantoor Brugman', 'ms', 14700, '2027-08-31', null],
+    ['Transportgroep Vliet', 'mob', 33900, '2027-03-15', 'Voorstellen'],
+    ['Dierenkliniek Weidezicht', 'glas', 6200, '2027-10-31', null]
+  ].map(([account, product, value, end, renewal]) => ({ account, product, value, end: new Date(end), renewal }));
+
+  // ---------- Helpers ----------
+  const eur = v => '€\u00a0' + Math.round(v).toLocaleString('nl-NL');
+  const eurK = v => v >= 1000 ? '€\u00a0' + (v / 1000).toLocaleString('nl-NL', { maximumFractionDigits: v >= 100000 ? 0 : 1 }) + 'k' : eur(v);
+  const pct = v => Math.round(v * 100) + '%';
+  const dateNL = d => d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
+  const days = d => Math.round((d - TODAY) / 864e5);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  // bar with 4px rounded data-end, square at baseline (horizontal: baseline at left)
+  const hbarPath = (x, y, w, h, r = 4) => { r = Math.min(r, w, h / 2); return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`; };
+  const vbarPath = (x, y, w, h, r = 4) => { r = Math.min(r, h, w / 2); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; };
+  const ticksFor = m => { const n = m / Math.pow(10, Math.floor(Math.log10(m))); return (n === 2.5 || n === 5) ? 5 : 4; };
+  const niceMax = v => { const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; };
+
+  const tip = document.getElementById('tip');
+  const showTip = (ev, html) => { tip.innerHTML = html; tip.style.display = 'block'; const r = tip.getBoundingClientRect(); let x = ev.clientX + 14, y = ev.clientY + 14; if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14; tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+  const hideTip = () => { tip.style.display = 'none'; };
+  const tipRows = rows => rows.map(([a, b]) => `<div class="row"><span>${a}</span><span>${b}</span></div>`).join('');
+
+  // ---------- State ----------
+  let filter = 'all';
+  const inFilter = p => filter === 'all' || p === filter;
+
+  // ---------- Filters ----------
+  const pfEl = document.getElementById('productFilter');
+  [{ id: 'all', name: 'Alle' }, ...PRODUCTS].forEach(p => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.id = p.id;
+    b.innerHTML = (p.color ? `<span class="dot" style="background:${p.color}"></span>` : '') + esc(p.name);
+    b.setAttribute('aria-pressed', p.id === filter);
+    b.onclick = () => { filter = p.id; pfEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.id === filter)); render(); };
+    pfEl.appendChild(b);
+  });
+  document.getElementById('peildatum').textContent = 'Peildatum ' + dateNL(TODAY);
+
+  // theme toggle
+  const themeBtn = document.getElementById('themeBtn');
+  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const syncThemeBtn = () => themeBtn.textContent = isDark() ? 'Licht' : 'Donker';
+  themeBtn.onclick = () => { document.documentElement.dataset.theme = isDark() ? 'light' : 'dark'; syncThemeBtn(); };
+  syncThemeBtn();
+
+  document.querySelectorAll('[data-table]').forEach(b => b.onclick = () => {
+    const t = document.getElementById(b.dataset.table); t.classList.toggle('show'); b.textContent = t.classList.contains('show') ? 'Grafiek' : 'Tabel';
+    t.previousElementSibling.style.display = t.classList.contains('show') ? 'none' : '';
+  });
+
+  // ---------- KPI's ----------
+  function renderKpis() {
+    const o = open.filter(x => inFilter(x.product));
+    const pipe = o.reduce((s, x) => s + x.value, 0);
+    const weighted = o.reduce((s, x) => s + x.value * x.prob / 100, 0);
+    const c = closed.filter(x => inFilter(x.product));
+    const won = c.filter(x => x.won).length, wr = c.length ? won / c.length : 0;
+    const wonVal = c.filter(x => x.won).reduce((s, x) => s + x.value, 0);
+    const k = contracts.filter(x => inFilter(x.product) && days(x.end) <= 90);
+    const kNo = k.filter(x => !x.renewal).length;
+    const kVal = k.reduce((s, x) => s + x.value, 0);
+    const tiles = [
+      ['Open pipeline', eur(pipe), `${o.length} open kansen`],
+      ['Gewogen pipeline', eur(weighted), `${pct(pipe ? weighted / pipe : 0)} van open pipeline`],
+      ['Win ratio (2026)', pct(wr), `${won} gewonnen · ${eur(wonVal)}`],
+      ['Aflopend ≤ 90 dagen', String(k.length), kNo ? `${eur(kVal)} · ${kNo} zonder verlengingskans` : `${eur(kVal)} · alles in behandeling`]
+    ];
+    document.getElementById('kpis').innerHTML = tiles.map(([l, v, n]) => `<div class="card kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></div>`).join('');
+  }
+
+  // ---------- Pipeline per fase (gestapelde horizontale balken per product) ----------
+  function renderStage() {
+    const prods = PRODUCTS.filter(p => inFilter(p.id));
+    document.getElementById('stageLegend').innerHTML = prods.length > 1 ? prods.map(p => `<span><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</span>`).join('') : '';
+    const rows = STAGES.map(s => { const r = { stage: s }; prods.forEach(p => r[p.id] = open.filter(x => x.stage === s && x.product === p.id).reduce((a, x) => a + x.value, 0)); r.total = prods.reduce((a, p) => a + r[p.id], 0); return r; });
+    const W = 560, L = 104, R = 64, rowH = 34, barH = 20, H = rows.length * rowH + 22;
+    const max = niceMax(Math.max(...rows.map(r => r.total), 1));
+    const sx = v => (v / max) * (W - L - R);
+    const box = document.getElementById('stageChart'); box.innerHTML = '';
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Pipeline per fase' }, box);
+    const nt = ticksFor(max); for (let i = 0; i <= nt; i++) { const x = L + sx(max * i / nt); el('line', { x1: x, x2: x, y1: 0, y2: H - 20, stroke: 'var(--grid)' }, svg); const t = el('text', { x, y: H - 4, 'text-anchor': 'middle' }, svg); t.textContent = eurK(max * i / nt); }
+    rows.forEach((r, i) => {
+      const y = i * rowH + (rowH - barH) / 2;
+      const lab = el('text', { x: L - 10, y: y + barH / 2 + 4, 'text-anchor': 'end' }, svg); lab.textContent = r.stage;
+      let x = L; const segs = prods.filter(p => r[p.id] > 0);
+      segs.forEach((p, j) => {
+        const w = sx(r[p.id]); const last = j === segs.length - 1;
+        const gap = last ? 0 : 2; // 2px surface gap tussen segmenten
+        const d = last ? hbarPath(x, y, Math.max(w - gap, 1), barH) : `M${x},${y}h${Math.max(w - gap, 1)}v${barH}h${-Math.max(w - gap, 1)}Z`;
+        el('path', { d, fill: p.color }, svg);
+        x += w;
       });
-    </script>
-  </body>
+      const v = el('text', { x: L + sx(r.total) + 6, y: y + barH / 2 + 4, class: 'val' }, svg); v.textContent = eurK(r.total);
+      const hit = el('rect', { x: 0, y: i * rowH, width: W, height: rowH, fill: 'transparent' }, svg);
+      const n = open.filter(x => x.stage === r.stage && inFilter(x.product)).length;
+      hit.addEventListener('mousemove', ev => showTip(ev, `<b>${r.stage} · ${STAGE_PROB[r.stage]}% kans</b>` + tipRows(prods.map(p => [p.name, eur(r[p.id])])) + tipRows([['Totaal (' + n + ' kansen)', eur(r.total)]])));
+      hit.addEventListener('mouseleave', hideTip);
+    });
+    document.getElementById('stageTable').innerHTML = `<table><thead><tr><th>Fase</th>${prods.map(p => `<th class="num">${esc(p.name)}</th>`).join('')}<th class="num">Totaal</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.stage}</td>${prods.map(p => `<td class="num">${eur(r[p.id])}</td>`).join('')}<td class="num"><b>${eur(r.total)}</b></td></tr>`).join('')}</tbody></table>`;
+  }
+
+  // ---------- Win ratio per kwartaal (lijn) ----------
+  function renderWin() {
+    const data = Q.map(q => { const c = closed.filter(x => x.quarter === q && inFilter(x.product)); const w = c.filter(x => x.won).length; return { q, won: w, lost: c.length - w, wr: c.length ? w / c.length : 0 }; });
+    const W = 480, L = 40, R = 20, T = 18, B = 26, H = 210;
+    const sx = i => L + (i + 0.5) * (W - L - R) / data.length;
+    const sy = v => T + (1 - v) * (H - T - B);
+    const box = document.getElementById('winChart'); box.innerHTML = '';
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Win ratio per kwartaal' }, box);
+    [0, .25, .5, .75, 1].forEach(v => { el('line', { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: 'var(--grid)' }, svg); const t = el('text', { x: L - 8, y: sy(v) + 4, 'text-anchor': 'end' }, svg); t.textContent = pct(v); });
+    data.forEach((d, i) => { const t = el('text', { x: sx(i), y: H - 6, 'text-anchor': 'middle' }, svg); t.textContent = d.q.replace('2026-', '') + ' 2026'; });
+    el('path', { d: data.map((d, i) => (i ? 'L' : 'M') + sx(i) + ',' + sy(d.wr)).join(''), fill: 'none', stroke: 'var(--seq)', 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    const cross = el('line', { y1: T, y2: H - B, stroke: 'var(--text-secondary)', 'stroke-dasharray': '3 3', opacity: 0 }, svg);
+    data.forEach((d, i) => {
+      el('circle', { cx: sx(i), cy: sy(d.wr), r: 4.5, fill: 'var(--seq)', stroke: 'var(--surface-1)', 'stroke-width': 2 }, svg);
+      if (i === data.length - 1) { const t = el('text', { x: sx(i), y: sy(d.wr) - 10, 'text-anchor': 'middle', class: 'val' }, svg); t.textContent = pct(d.wr); }
+      const colW = (W - L - R) / data.length;
+      const hit = el('rect', { x: sx(i) - colW / 2, y: 0, width: colW, height: H, fill: 'transparent' }, svg);
+      hit.addEventListener('mousemove', ev => { cross.setAttribute('x1', sx(i)); cross.setAttribute('x2', sx(i)); cross.setAttribute('opacity', 1); showTip(ev, `<b>${d.q.replace('-', ' ')}</b>` + tipRows([['Win ratio', pct(d.wr)], ['Gewonnen', d.won], ['Verloren', d.lost]])); });
+      hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); hideTip(); });
+    });
+    document.getElementById('winTable').innerHTML = `<table><thead><tr><th>Kwartaal</th><th class="num">Gewonnen</th><th class="num">Verloren</th><th class="num">Win ratio</th></tr></thead><tbody>${data.map(d => `<tr><td>${d.q}</td><td class="num">${d.won}</td><td class="num">${d.lost}</td><td class="num">${pct(d.wr)}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  // ---------- Productfocus (gegroepeerde staven: open pipeline vs gewonnen, per product) ----------
+  function renderProd() {
+    const prods = PRODUCTS.filter(p => inFilter(p.id));
+    const data = prods.map(p => ({ p, pipe: open.filter(x => x.product === p.id).reduce((s, x) => s + x.value, 0), won: closed.filter(x => x.product === p.id && x.won).reduce((s, x) => s + x.value, 0) }));
+    const W = 560, L = 56, R = 10, T = 22, B = 44, H = 240;
+    const max = niceMax(Math.max(...data.flatMap(d => [d.pipe, d.won]), 1));
+    const sy = v => T + (1 - v / max) * (H - T - B);
+    const groupW = (W - L - R) / data.length, barW = Math.min(46, groupW / 3.2);
+    const box = document.getElementById('prodChart'); box.innerHTML = '';
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Productfocus' }, box);
+    // patroon voor 'gewonnen' (textuur, zodat het verschil niet alleen op kleur leunt)
+    const defs = el('defs', {}, svg);
+    data.forEach(d => { const pat = el('pattern', { id: 'hatch-' + d.p.id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs); el('rect', { width: 6, height: 6, fill: d.p.color, opacity: .35 }, pat); el('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: d.p.color, 'stroke-width': 2.5 }, pat); });
+    const nt = ticksFor(max); for (let i = 0; i <= nt; i++) { const v = max * i / nt; el('line', { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: 'var(--grid)' }, svg); const t = el('text', { x: L - 8, y: sy(v) + 4, 'text-anchor': 'end' }, svg); t.textContent = eurK(v); }
+    data.forEach((d, i) => {
+      const cx = L + groupW * (i + 0.5);
+      [['pipe', 'Open pipeline', d.p.color, cx - barW - 1], ['won', 'Gewonnen 2026', `url(#hatch-${d.p.id})`, cx + 1]].forEach(([key, label, fill, x]) => {
+        const y = sy(d[key]), h = H - B - y;
+        el('path', { d: vbarPath(x, y, barW, Math.max(h, 1)), fill }, svg);
+        const t = el('text', { x: x + barW / 2, y: y - 6, 'text-anchor': 'middle', class: 'val' }, svg); t.textContent = eurK(d[key]);
+        const hit = el('rect', { x: x - 4, y: T, width: barW + 8, height: H - B - T, fill: 'transparent' }, svg);
+        hit.addEventListener('mousemove', ev => showTip(ev, `<b>${esc(d.p.name)}</b>` + tipRows([[label, eur(d[key])]])));
+        hit.addEventListener('mouseleave', hideTip);
+      });
+      const t = el('text', { x: cx, y: H - B + 16, 'text-anchor': 'middle' }, svg); t.textContent = d.p.name;
+      const s = el('text', { x: cx, y: H - B + 31, 'text-anchor': 'middle', 'font-size': 10.5 }, svg); s.textContent = 'open · gewonnen';
+    });
+    document.getElementById('prodTable').innerHTML = `<table><thead><tr><th>Product</th><th class="num">Open pipeline</th><th class="num">Gewonnen 2026</th></tr></thead><tbody>${data.map(d => `<tr><td><span class="prod"><span class="dot" style="background:${d.p.color}"></span>${esc(d.p.name)}</span></td><td class="num">${eur(d.pipe)}</td><td class="num">${eur(d.won)}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  // ---------- Top open kansen ----------
+  function renderTop() {
+    const o = open.filter(x => inFilter(x.product)).map(x => ({ ...x, w: x.value * x.prob / 100 })).sort((a, b) => b.w - a.w).slice(0, 6);
+    document.getElementById('topOpps').innerHTML = `<table><thead><tr><th>Klant</th><th>Product</th><th>Fase</th><th class="num">Gewogen</th><th>Sluitdatum</th></tr></thead><tbody>${o.map(x => `<tr><td>${esc(x.account)}<div class="sub">${x.id} · ${eur(x.value)}</div></td><td><span class="prod"><span class="dot" style="background:${P[x.product].color}"></span>${esc(P[x.product].name)}</span></td><td class="nw">${x.stage} <span class="sub">${x.prob}%</span></td><td class="num"><b>${eur(x.w)}</b></td><td class="nw">${dateNL(x.close)}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  // ---------- Contracten ----------
+  function renderContracts() {
+    const c = contracts.filter(x => inFilter(x.product) && days(x.end) <= 365).sort((a, b) => a.end - b.end);
+    const urgency = d => d <= 60 ? ['b-crit', '⚠ ≤ 60 dagen'] : d <= 120 ? ['b-warn', '◷ ≤ 120 dagen'] : ['b-neutral', '○ later'];
+    const renewal = r => r ? `<span class="badge ${STAGE_PROB[r] >= 60 ? 'b-good' : 'b-neutral'}">${STAGE_PROB[r] >= 60 ? '✓' : '…'} ${r} · ${STAGE_PROB[r]}%</span>` : '<span class="badge b-crit">✕ Geen verlengingskans</span>';
+    document.getElementById('contracts').innerHTML = `<table><thead><tr><th>Klant</th><th>Product</th><th class="num">Jaarwaarde</th><th>Einddatum</th><th class="num">Dagen</th><th>Urgentie</th><th>Verlengingskans (Dynamics)</th></tr></thead><tbody>${c.map(x => { const d = days(x.end); const [cls, lab] = urgency(d); return `<tr><td>${esc(x.account)}</td><td><span class="prod"><span class="dot" style="background:${P[x.product].color}"></span>${esc(P[x.product].name)}</span></td><td class="num">${eur(x.value)}</td><td class="nw">${dateNL(x.end)}</td><td class="num">${d}</td><td><span class="badge ${cls}">${lab}</span></td><td>${renewal(x.renewal)}</td></tr>`; }).join('')}</tbody></table>`;
+  }
+
+  function render() { hideTip(); renderKpis(); renderStage(); renderWin(); renderProd(); renderTop(); renderContracts(); }
+  render();
+})();
+</script>
+</body>
 </html>
