@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contractmanagement · Lunicah demo</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface-1: #ffffff;
+  --border: #e3e5e8;
+  --grid: #eceef1;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --accent: #1757ac;
+  --series-1: #257de0; /* Glasvezel */
+  --series-2: #f47230; /* Mobiel */
+  --series-3: #00b894; /* Microsoft / Copilot */
+  --seq: #257de0;
+  --good: #0a7d1f; --good-bg: #e3f4e6;
+  --warning: #8a5a00; --warning-bg: #fdf1d6;
+  --critical: #b3261e; --critical-bg: #fbe4e2;
+  --neutral-bg: #eef0f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #111213; --surface-1: #191919; --border: #2c2d2f; --grid: #262729;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --accent: #84b9f3;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --seq: #338ced;
+    --good: #5fd27a; --good-bg: #183a20; --warning: #f2c14e; --warning-bg: #3a2e12;
+    --critical: #ff8a80; --critical-bg: #45201d; --neutral-bg: #26272a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111213; --surface-1: #191919; --border: #2c2d2f; --grid: #262729;
+  --text-primary: #efefef; --text-secondary: #9c9c9c; --accent: #84b9f3;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --seq: #338ced;
+  --good: #5fd27a; --good-bg: #183a20; --warning: #f2c14e; --warning-bg: #3a2e12;
+  --critical: #ff8a80; --critical-bg: #45201d; --neutral-bg: #26272a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text-primary); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 28px; background: var(--surface-1); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 34px; height: 34px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
+:root[data-theme="dark"] .logo { color: #111; }
+h1 { font-size: 18px; margin: 0; }
+.sub { color: var(--text-secondary); font-size: 12.5px; }
+.demo { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--warning-bg); color: var(--warning); font-weight: 600; }
+main { max-width: 1320px; margin: 0 auto; padding: 20px 28px 40px; }
+.filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+.filters label { color: var(--text-secondary); font-size: 12.5px; margin-right: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
+.seg button { border: 0; background: transparent; color: var(--text-primary); padding: 7px 12px; font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--neutral-bg); font-weight: 600; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.spacer { flex: 1; }
+.theme-btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+.kpi .label { color: var(--text-secondary); font-size: 12.5px; }
+.kpi .value { font-size: 28px; font-weight: 650; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.kpi .note { color: var(--text-secondary); font-size: 12px; }
+.grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-bottom: 14px; }
+.card h2 { font-size: 14.5px; margin: 0 0 2px; }
+.card .desc { color: var(--text-secondary); font-size: 12px; margin-bottom: 10px; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.linkbtn { border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin: 2px 0 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--text-secondary); font-size: 11.5px; font-family: inherit; }
+svg .val { fill: var(--text-primary); font-weight: 600; }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,.15); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; z-index: 10; display: none; min-width: 150px; }
+.tip b { display: block; margin-bottom: 3px; }
+.tip .row { display: flex; justify-content: space-between; gap: 14px; }
+.tip .row span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--text-secondary); font-weight: 600; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.nw { white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.b-crit { background: var(--critical-bg); color: var(--critical); }
+.b-warn { background: var(--warning-bg); color: var(--warning); }
+.b-good { background: var(--good-bg); color: var(--good); }
+.b-neutral { background: var(--neutral-bg); color: var(--text-secondary); }
+.prod { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tablewrap { overflow-x: auto; }
+.datatable { display: none; margin-top: 10px; }
+.datatable.show { display: block; }
+footer { color: var(--text-secondary); font-size: 12px; margin-top: 18px; }
+@media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } main, header { padding-left: 14px; padding-right: 14px; } }
+
+:root { --series-4: #f2a600; }
+:root[data-theme="dark"] { --series-4: #d28e05; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --series-4: #d28e05; } }
+.topnav { display: flex; gap: 4px; background: var(--neutral-bg); padding: 3px; border-radius: 9px; }
+.topnav a { color: var(--text-secondary); text-decoration: none; padding: 6px 12px; border-radius: 7px; font-size: 13px; font-weight: 600; }
+.topnav a[aria-current="page"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.topnav a:hover { color: var(--text-primary); }
+.klantgrid { display: grid; grid-template-columns: 280px 1fr; gap: 14px; align-items: start; }
+.klantlijst { position: sticky; top: 14px; padding: 12px; }
+.collapse-btn { width: 100%; display: flex; align-items: center; gap: 6px; border: 0; background: none; font: inherit; font-weight: 650; font-size: 14.5px; color: var(--text-primary); cursor: pointer; padding: 4px 4px 8px; }
+.collapse-btn .chev { margin-left: auto; transition: transform .15s; }
+.collapse-btn[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+#klantZoek { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); font: inherit; margin-bottom: 8px; }
+#klantList { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow-y: auto; }
+#klantList li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+#klantList li:hover { background: var(--neutral-bg); }
+#klantList li[aria-selected="true"] { background: var(--neutral-bg); font-weight: 650; box-shadow: inset 3px 0 0 var(--accent); }
+.minikpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 6px; }
+.minikpis .label { color: var(--text-secondary); font-size: 12px; }
+.minikpis .v { font-size: 19px; font-weight: 650; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.minikpis .note { color: var(--text-secondary); font-size: 12px; }
+.risk { color: var(--critical); font-weight: 600; }
+.sample { margin-top: 10px; font-size: 12.5px; }
+.sample code { background: var(--neutral-bg); padding: 2px 6px; border-radius: 5px; margin-right: 4px; }
+.clickrow { cursor: pointer; }
+.clickrow:hover td { background: var(--neutral-bg); }
+@media (max-width: 1000px) { .klantgrid { grid-template-columns: 1fr; } .klantlijst { position: static; } .minikpis { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">L</div>
+    <div>
+      <h1>Contractmanagement</h1>
+      <div class="sub">Aflopende contracten en kansen per klant · bronnen: IRMA (contracten) en Dynamics 365 (klantwaarde, verkoopkansen, contact)</div>
+    </div>
+  </div>
+  <nav class="topnav" aria-label="Dashboards"><a href="./">Sales Dashboard</a><a href="contracten.html" aria-current="page">Contractmanagement</a></nav>
+  <span class="demo" title="Alle bedrijfsnamen, nummers en bedragen zijn verzonnen">Demo · fictieve data</span>
+</header>
+
+<main>
+  <div class="filters">
+    <span class="sub" id="peildatum"></span>
+    <span class="spacer"></span>
+    <button class="theme-btn" id="themeBtn" type="button">Donker</button>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="Weekoverzicht"></section>
+
+  <section class="card" style="margin-bottom:14px">
+    <div class="card-head">
+      <div><h2>Deze week oppakken</h2><div class="desc">Weeksamenvatting: kansen en risico's met de hoogste prioriteit over al je klanten</div></div>
+      <div class="seg" id="prioFilter" role="group" aria-label="Prioriteit"></div>
+    </div>
+    <div class="tablewrap" id="weekList"></div>
+  </section>
+
+  <section class="klantgrid">
+    <aside class="card klantlijst">
+      <button class="collapse-btn" id="klantToggle" type="button" aria-expanded="true">Klanten <span id="klantCount"></span><span class="chev">▾</span></button>
+      <div id="klantPanel">
+        <input id="klantZoek" type="search" placeholder="Zoek klant…" aria-label="Zoek klant">
+        <ul id="klantList" role="listbox" aria-label="Klanten"></ul>
+      </div>
+    </aside>
+    <div id="klantDetail"></div>
+  </section>
+
+  <footer>Demo-omgeving op Azure App Service Builder. Alle klanten, telefoonnummers, contracten en bedragen zijn fictief en dienen alleen om de opzet te tonen. Bij mobiel wordt per klant een steekproef van 4 nummers getoond.</footer>
+</main>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+  const TODAY = new Date(2026, 11, 8);
+  const D = s => new Date(s);
+  const days = d => Math.round((d - TODAY) / 864e5);
+  const eur = v => '€ ' + Math.round(v).toLocaleString('nl-NL');
+  const dateNL = d => d ? d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const PROD = { glas: ['Glasvezel', 'var(--series-1)'], koper: ['Koper (xDSL)', 'var(--text-secondary)'], mob: ['Mobiel', 'var(--series-2)'], ms: ['Microsoft 365', 'var(--series-3)'], voip: ['Vaste telefonie', 'var(--series-4)'] };
+
+  // ---------- Fictieve klanten (Dynamics) en contracten (IRMA) ----------
+  // contract: [dienst, product, aantal, maandbedrag p/st, start, einde|null, extra]
+  const klanten = [
+    { naam: 'Groothandel Polderweg B.V.', plaats: 'Nieuwegein', waarde: 38400, contact: '2026-11-21', kans: { naam: 'Glasvezel 3 vestigingen', fase: 'Voorstellen', waarde: 14200 },
+      c: [['Zakelijk Internet VDSL 100', 'koper', 3, 89, '2022-03-01', '2025-03-01'], ['KPN EEN Mobiel Onbeperkt', 'mob', 24, 27.5, '2024-06-01', '2026-06-01'], ['Microsoft 365 Business Standard (maand)', 'ms', 18, 12.5, '2025-01-15', null]] },
+    { naam: 'Apotheek Centrum Noord', plaats: 'Utrecht', waarde: 11900, contact: '2026-08-30', kans: null,
+      c: [['Zakelijk Glasvezel 500/500', 'glas', 1, 119, '2024-02-01', '2027-01-31'], ['Vaste telefonie Hosted Voice', 'voip', 6, 9.95, '2024-02-01', '2027-01-31']] },
+    { naam: 'Bouwbedrijf Ter Laak', plaats: 'Houten', waarde: 26700, contact: '2026-12-02', kans: { naam: 'Verlenging mobiel 2027', fase: 'Voorstellen', waarde: 18200 },
+      c: [['KPN EEN Mobiel 20 GB', 'mob', 31, 21, '2024-01-15', '2027-01-15'], ['Zakelijk Glasvezel 1000/1000', 'glas', 1, 149, '2025-05-01', '2028-05-01']] },
+    { naam: 'Fysiopraktijk Beweeg', plaats: 'Zeist', waarde: 7800, contact: '2026-10-12', kans: { naam: 'Copilot pilot', fase: 'Ontwikkelen', waarde: 3400 },
+      c: [['Zakelijk Internet ADSL', 'koper', 1, 59, '2019-09-01', '2020-09-01'], ['Microsoft 365 Business Premium (jaar)', 'ms', 9, 20.6, '2026-03-01', '2027-02-28']] },
+    { naam: 'Stichting Wijkzorg Oost', plaats: 'Amersfoort', waarde: 52300, contact: '2026-11-28', kans: { naam: 'Mobiel + MDM vervanging', fase: 'Kwalificeren', waarde: 27300 },
+      c: [['KPN EEN Mobiel Onbeperkt', 'mob', 64, 27.5, '2024-05-01', '2027-04-30'], ['Zakelijk Glasvezel 500/500', 'glas', 4, 119, '2023-11-01', '2026-11-01'], ['Vaste telefonie Hosted Voice', 'voip', 22, 9.95, '2023-11-01', null]] },
+    { naam: 'Restaurant Het Veerhuis', plaats: 'Vianen', waarde: 4100, contact: '2026-06-17', kans: null,
+      c: [['Zakelijk Internet VDSL 50', 'koper', 1, 69, '2021-05-01', '2027-05-31'], ['KPN EEN Mobiel 5 GB', 'mob', 3, 14, '2025-06-01', '2027-06-01']] },
+    { naam: 'Webshop Fietsvak', plaats: 'Culemborg', waarde: 9600, contact: '2026-09-05', kans: null,
+      c: [['Microsoft 365 Business Standard (maand)', 'ms', 7, 12.5, '2024-07-01', null], ['Zakelijk Glasvezel 500/500', 'glas', 1, 119, '2024-07-01', '2027-06-30']] },
+    { naam: 'Notariskantoor Brugman', plaats: 'Bunnik', waarde: 17800, contact: '2026-11-03', kans: { naam: 'Copilot uitbreiding', fase: 'Voorstellen', waarde: 6900 },
+      c: [['Microsoft 365 Business Premium (jaar)', 'ms', 14, 20.6, '2025-09-01', '2027-08-31'], ['Microsoft 365 Copilot (jaar)', 'ms', 3, 28.1, '2025-09-01', '2027-08-31'], ['Zakelijk Glasvezel 1000/1000', 'glas', 1, 149, '2024-09-01', '2027-08-31']] },
+    { naam: 'Dierenkliniek Weidezicht', plaats: 'IJsselstein', waarde: 6300, contact: '2026-04-22', kans: null,
+      c: [['Zakelijk Internet VDSL 100', 'koper', 1, 89, '2020-10-01', '2027-10-31'], ['Vaste telefonie ISDN2', 'voip', 2, 32, '2015-02-01', null]] },
+    { naam: 'Transportgroep Vliet', plaats: 'Nieuwegein', waarde: 61200, contact: '2026-12-04', kans: { naam: 'Verlenging mobiel vloot', fase: 'Onderhandelen', waarde: 33900 },
+      c: [['KPN EEN Mobiel Onbeperkt', 'mob', 88, 27.5, '2024-03-15', '2027-03-15'], ['Zakelijk Glasvezel 1000/1000', 'glas', 2, 149, '2025-01-01', '2028-01-01'], ['Microsoft 365 Business Basic (maand)', 'ms', 40, 5.6, '2025-03-01', null]] }
+  ].map((k, i) => ({ ...k, id: 'k' + i, contact: D(k.contact), c: k.c.map(([dienst, product, aantal, prijs, start, einde]) => ({ dienst, product, aantal, prijs, start: D(start), einde: einde ? D(einde) : null })) }));
+
+  // fictieve steekproef mobiele nummers (4 per klant)
+  const sample = (k, n) => Array.from({ length: Math.min(4, n) }, (_, j) => '06-••••' + String(1000 + ((k.naam.length * 7919 + j * 104729) % 9000)));
+
+  // ---------- Kansenregels ----------
+  function kansenVoor(k) {
+    const out = [];
+    k.c.forEach(c => {
+      const d = c.einde ? days(c.einde) : null; const jw = c.aantal * c.prijs * 12;
+      if (c.product === 'koper') out.push({ soort: 'Koper naar glas', prio: 'A', reden: `${c.dienst} · koper-uit, overstappen op glasvezel`, waarde: jw, c });
+      if (c.product === 'voip' && /ISDN/.test(c.dienst)) out.push({ soort: 'ISDN uitfaseren', prio: 'A', reden: `${c.dienst} · technologie verdwijnt, overstap naar Hosted Voice`, waarde: jw, c });
+      if (d !== null && d < 0) out.push({ soort: 'Risico: looptijd verstreken', prio: 'A', reden: `${c.dienst} · ${-d} dagen over einddatum, maandelijks opzegbaar`, waarde: jw, c, risico: true });
+      else if (d !== null && d <= 90) out.push({ soort: c.product === 'mob' ? 'Mobiel verlengen' : 'Contract loopt af', prio: 'A', reden: `${c.dienst} · nog ${d} dagen`, waarde: jw, c });
+      else if (d !== null && d <= 180) out.push({ soort: c.product === 'mob' ? 'Mobiel verlengen' : 'Contract loopt af', prio: 'B', reden: `${c.dienst} · nog ${d} dagen`, waarde: jw, c });
+      if (c.product === 'ms' && /\(maand\)/.test(c.dienst)) out.push({ soort: 'Omzetten naar jaarlicentie', prio: 'B', reden: `${c.aantal} × ${c.dienst.replace(' (maand)', '')} · jaarlicentie is goedkoper per gebruiker`, waarde: jw, c });
+      if (!c.einde && c.product !== 'ms') out.push({ soort: 'Einddatum navragen', prio: 'C', reden: `${c.dienst} · geen einddatum in IRMA`, waarde: jw, c });
+    });
+    if (!k.c.some(c => /Copilot/.test(c.dienst)) && k.c.some(c => c.product === 'ms')) out.push({ soort: 'Copilot aanbieden', prio: 'C', reden: 'Microsoft 365 aanwezig, nog geen Copilot-licenties', waarde: 0 });
+    if (days(k.contact) < -90) out.push({ soort: 'Klantcontact', prio: 'B', reden: `Laatste contact in Dynamics ${-days(k.contact)} dagen geleden`, waarde: 0 });
+    const rank = { A: 0, B: 1, C: 2 };
+    return out.sort((a, b) => rank[a.prio] - rank[b.prio] || b.waarde - a.waarde).map(x => ({ ...x, klant: k }));
+  }
+  klanten.forEach(k => k.kansen = kansenVoor(k));
+  const alle = klanten.flatMap(k => k.kansen);
+
+  // ---------- UI helpers ----------
+  const prioBadge = p => `<span class="badge ${p === 'A' ? 'b-crit' : p === 'B' ? 'b-warn' : 'b-neutral'}">${p === 'A' ? '▲' : p === 'B' ? '◆' : '○'} Prio ${p}</span>`;
+  const statusBadge = c => { if (!c.einde) return '<span class="badge b-neutral">? Onbekend</span>'; const d = days(c.einde); return d < 0 ? `<span class="badge b-crit">✕ Verstreken</span>` : d <= 90 ? `<span class="badge b-crit">⚠ ${d} dgn</span>` : d <= 180 ? `<span class="badge b-warn">◷ ${d} dgn</span>` : `<span class="badge b-good">✓ Loopt</span>`; };
+  const prodTag = p => `<span class="prod"><span class="dot" style="background:${PROD[p][1]}"></span>${PROD[p][0]}</span>`;
+
+  document.getElementById('peildatum').textContent = 'Peildatum ' + dateNL(TODAY);
+  const themeBtn = document.getElementById('themeBtn');
+  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const syncTheme = () => themeBtn.textContent = isDark() ? 'Licht' : 'Donker';
+  themeBtn.onclick = () => { document.documentElement.dataset.theme = isDark() ? 'light' : 'dark'; syncTheme(); };
+  syncTheme();
+
+  // ---------- KPI's ----------
+  (() => {
+    const cs = klanten.flatMap(k => k.c);
+    const af = cs.filter(c => c.einde && days(c.einde) >= 0 && days(c.einde) <= 90);
+    const ver = cs.filter(c => c.einde && days(c.einde) < 0);
+    const verW = ver.reduce((s, c) => s + c.aantal * c.prijs * 12, 0);
+    const a = alle.filter(x => x.prio === 'A').length;
+    const tiles = [
+      ['Klanten', klanten.length, `${cs.length} contracten in IRMA`],
+      ['Aflopend ≤ 90 dagen', af.length, eur(af.reduce((s, c) => s + c.aantal * c.prijs * 12, 0)) + ' jaarwaarde'],
+      ['Looptijd verstreken (risico)', ver.length, eur(verW) + ' jaarwaarde opzegbaar'],
+      ['Prio A-acties', a, `${alle.length} kansen en signalen totaal`]
+    ];
+    document.getElementById('kpis').innerHTML = tiles.map(([l, v, n]) => `<div class="card kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></div>`).join('');
+  })();
+
+  // ---------- Weeklijst ----------
+  let prio = 'A';
+  const pf = document.getElementById('prioFilter');
+  [['A', 'Prio A'], ['B', 'Prio A+B'], ['C', 'Alles']].forEach(([id, label]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.id = id; b.setAttribute('aria-pressed', id === prio);
+    b.onclick = () => { prio = id; pf.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.id === prio)); renderWeek(); };
+    pf.appendChild(b);
+  });
+  function renderWeek() {
+    const allow = { A: ['A'], B: ['A', 'B'], C: ['A', 'B', 'C'] }[prio];
+    const rows = alle.filter(x => allow.includes(x.prio)).sort((a, b) => a.prio.localeCompare(b.prio) || b.waarde - a.waarde);
+    document.getElementById('weekList').innerHTML = `<table><thead><tr><th>Prio</th><th>Klant</th><th>Actie</th><th>Toelichting</th><th class="num">Jaarwaarde</th><th>Verkoopkans (Dynamics)</th></tr></thead><tbody>${rows.map(x => `<tr class="clickrow" data-k="${x.klant.id}"><td>${prioBadge(x.prio)}</td><td class="nw"><b>${esc(x.klant.naam)}</b></td><td class="nw">${x.risico ? '<span class="risk">' : ''}${esc(x.soort)}${x.risico ? '</span>' : ''}</td><td>${esc(x.reden)}</td><td class="num">${x.waarde ? eur(x.waarde) : '—'}</td><td class="nw">${x.klant.kans ? esc(x.klant.kans.fase) + ' · ' + eur(x.klant.kans.waarde) : '<span class="sub">geen</span>'}</td></tr>`).join('')}</tbody></table>`;
+    document.querySelectorAll('#weekList .clickrow').forEach(r => r.onclick = () => { select(r.dataset.k); document.getElementById('klantDetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  }
+
+  // ---------- Klantlijst ----------
+  let current = null;
+  const list = document.getElementById('klantList');
+  document.getElementById('klantCount').textContent = `(${klanten.length})`;
+  function renderList(q = '') {
+    const qq = q.toLowerCase();
+    list.innerHTML = klanten.filter(k => k.naam.toLowerCase().includes(qq)).map(k => { const a = k.kansen.filter(x => x.prio === 'A').length; return `<li role="option" tabindex="0" data-k="${k.id}" aria-selected="${k.id === current}"><span>${esc(k.naam)}</span>${a ? `<span class="badge b-crit">${a}</span>` : ''}</li>`; }).join('');
+    list.querySelectorAll('li').forEach(li => { li.onclick = () => select(li.dataset.k); li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(li.dataset.k); } }; });
+  }
+  document.getElementById('klantZoek').oninput = e => renderList(e.target.value);
+  const tog = document.getElementById('klantToggle');
+  tog.onclick = () => { const open = tog.getAttribute('aria-expanded') === 'true'; tog.setAttribute('aria-expanded', !open); document.getElementById('klantPanel').hidden = open; };
+
+  // ---------- Klantkaart ----------
+  function select(id) {
+    current = id; renderList(document.getElementById('klantZoek').value);
+    const k = klanten.find(x => x.id === id);
+    const mrc = k.c.reduce((s, c) => s + c.aantal * c.prijs, 0);
+    const mob = k.c.find(c => c.product === 'mob');
+    const lc = days(k.contact);
+    document.getElementById('klantDetail').innerHTML = `
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head"><div><h2 style="font-size:17px">${esc(k.naam)}</h2><div class="desc">${esc(k.plaats)}</div></div></div>
+        <div class="minikpis">
+          <div><div class="label">Klantwaarde (Dynamics)</div><div class="v">${eur(k.waarde)}</div><div class="note">per jaar</div></div>
+          <div><div class="label">IRMA-contracten</div><div class="v">${eur(mrc)}</div><div class="note">per maand · ${k.c.length} diensten</div></div>
+          <div><div class="label">Open verkoopkans</div><div class="v">${k.kans ? eur(k.kans.waarde) : '—'}</div><div class="note">${k.kans ? esc(k.kans.naam) + ' · ' + esc(k.kans.fase) : 'geen open kans'}</div></div>
+          <div><div class="label">Laatste contact</div><div class="v">${dateNL(k.contact)}</div><div class="note">${lc < -90 ? '<span class="risk">' + -lc + ' dagen geleden</span>' : -lc + ' dagen geleden'}</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>Kansen en signalen</h2><div class="desc">Automatisch afgeleid uit contracten en Dynamics. Verstreken looptijd telt als risico.</div>
+        ${k.kansen.length ? `<table><tbody>${k.kansen.map(x => `<tr><td style="width:90px">${prioBadge(x.prio)}</td><td class="nw">${x.risico ? '<span class="risk">' : ''}<b>${esc(x.soort)}</b>${x.risico ? '</span>' : ''}</td><td>${esc(x.reden)}</td><td class="num">${x.waarde ? eur(x.waarde) : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="sub">Geen signalen.</div>'}
+      </div>
+      <div class="card">
+        <h2>Contracten (IRMA)</h2><div class="desc">Actieve diensten met looptijd</div>
+        <div class="tablewrap"><table><thead><tr><th>Dienst</th><th>Product</th><th class="num">Aantal</th><th class="num">Per maand</th><th>Start</th><th>Einde</th><th>Status</th></tr></thead><tbody>${k.c.map(c => `<tr><td>${esc(c.dienst)}</td><td>${prodTag(c.product)}</td><td class="num">${c.aantal}</td><td class="num">${eur(c.aantal * c.prijs)}</td><td class="nw">${dateNL(c.start)}</td><td class="nw">${dateNL(c.einde)}</td><td>${statusBadge(c)}</td></tr>`).join('')}</tbody></table></div>
+        ${mob ? `<div class="sample"><span class="sub">Steekproef mobiel (4 van ${mob.aantal}):</span> ${sample(k, mob.aantal).map(n => `<code>${n}</code>`).join(' ')}</div>` : ''}
+      </div>`;
+  }
+
+  renderWeek(); renderList();
+  select(klanten.slice().sort((a, b) => b.kansen.filter(x => x.prio === 'A').length - a.kansen.filter(x => x.prio === 'A').length)[0].id);
+})();
+</script>
+</body>
+</html>
